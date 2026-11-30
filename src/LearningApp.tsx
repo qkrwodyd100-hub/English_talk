@@ -31,6 +31,7 @@ import {
   appendAnswerAttempt,
   recordStudyActivity,
   saveSentenceNote,
+  normalizeSentenceNoteText,
   type AnswerVerdict,
   type CustomSentence,
   type LearningState,
@@ -580,13 +581,13 @@ export default function LearningApp() {
 
   function saveNote() {
     if (!current) return
-    if (noteDraft.trim().length > 2000) { setNoteStatus('노트는 2,000자까지 저장할 수 있어요.'); return }
+    if (normalizeSentenceNoteText(noteDraft).length > 2000) { setNoteStatus('노트는 2,000자까지 저장할 수 있어요.'); return }
     updateState(saveSentenceNote(state, current.id, noteDraft, new Date().toISOString()))
     setNoteStatus(noteDraft.trim() ? '저장됨' : '노트를 삭제했어요.')
   }
 
   function saveFlashcardNote(sentenceId: string, value: string) {
-    if (value.trim().length > 2000) return false
+    if (normalizeSentenceNoteText(value).length > 2000) return false
     updateState(saveSentenceNote(state, sentenceId, value, new Date().toISOString()))
     return true
   }

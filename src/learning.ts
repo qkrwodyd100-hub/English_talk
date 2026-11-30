@@ -311,8 +311,18 @@ function isAnswerAttempt(value: unknown): value is AnswerAttempt {
   return typeof attempt.timestamp === 'string' && !Number.isNaN(Date.parse(attempt.timestamp)) && typeof attempt.attempt === 'string' && attempt.attempt.length <= MAX_SENTENCE_NOTE_LENGTH && ['correct', 'equivalent', 'contextual', 'needs-fix'].includes(String(attempt.verdict)) && (attempt.reason === undefined || typeof attempt.reason === 'string')
 }
 
+export function normalizeSentenceNoteText(value: string): string {
+  return value
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+$/u, ''))
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
 export function saveSentenceNote(state: LearningState, sentenceId: string, value: string, updatedAt: string): LearningState {
-  const text = value.trim()
+  const text = normalizeSentenceNoteText(value)
   if (text.length > MAX_SENTENCE_NOTE_LENGTH || !sentenceId || Number.isNaN(Date.parse(updatedAt))) return state
   const sentenceNotes = { ...state.sentenceNotes }
   if (text) sentenceNotes[sentenceId] = { text, updatedAt }

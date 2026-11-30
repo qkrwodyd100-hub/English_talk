@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { appendAnswerAttempt, formatStudyDate, formatStudyTimestamp, getLearningNotes, getLegacyHistory, getStudySummary, getTodayChallenge, getWordFeedback, isPersistableLearningPayload, mergeLearningStates, normalizeAnswer, parseLearningState, recordStudyActivity, saveSentenceNote, type Sentence } from './learning'
+import { appendAnswerAttempt, formatStudyDate, formatStudyTimestamp, getLearningNotes, getLegacyHistory, getStudySummary, getTodayChallenge, getWordFeedback, isPersistableLearningPayload, mergeLearningStates, normalizeAnswer, normalizeSentenceNoteText, parseLearningState, recordStudyActivity, saveSentenceNote, type Sentence } from './learning'
 
 const sentences: Sentence[] = [
   { id: 'fixture-1', english: 'I would like a cup of tea.', korean: '차 한 잔 주세요.', day: 1, source: 'builtIn', topic: 'cafe-orders', level: 'beginner', priority: 1 },
@@ -151,6 +151,14 @@ describe('learning helpers', () => {
     const withHistory = attempts.reduce((state, entry) => appendAnswerAttempt(state, 'fixture-1', entry), initial)
     expect(withHistory.answerHistory['fixture-1']).toHaveLength(5)
     expect(withHistory.answerHistory['fixture-1'][0].attempt).toBe('attempt 5')
+  })
+
+  it('normalizes note whitespace so practice, flashcard, and list views wrap the same text', () => {
+    expect(normalizeSentenceNoteText('  line one   \nline two\t \n\n\nline three  ')).toBe('line one\nline two\n\nline three')
+    expect(normalizeSentenceNoteText('a\r\nb\rc')).toBe('a\nb\nc')
+    const initial = parseLearningState(null)
+    const saved = saveSentenceNote(initial, 'fixture-1', 'keep  \n\n\nthis', '2026-08-13T10:00:00.000Z')
+    expect(saved.sentenceNotes['fixture-1']?.text).toBe('keep\n\nthis')
   })
 
   it('searches saved notes across note text, Korean prompts, and English answers in recent-update order', () => {
